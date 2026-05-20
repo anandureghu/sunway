@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+set -e
+
+echo "→ sunway pre-commit: frontend (tsc + vite build)"
+npm run verify:web
+
+echo "→ sunway pre-commit: backend (mvn package → jar)"
+npm run verify:backend
+
+echo "✓ Pre-commit checks passed. Backend jar: backend/target/sunway-1.0.0.jar"

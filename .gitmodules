@@ -1,0 +1,6 @@
+[submodule "backend"]
+	path = backend
+	url = git@github.com:anandureghu/sunway-erp-be.git
+[submodule "sunway-erp-web"]
+	path = sunway-erp-web
+	url = git@github.com:anandureghu/sunway-erp.git

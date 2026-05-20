@@ -1,0 +1,64 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: sunway_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: hrdb
+      MYSQL_USER: hruser
+      MYSQL_PASSWORD: hrpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: ["--default-authentication-plugin=mysql_native_password"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sunway_backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: hrdb
+      DB_USER: hruser
+      DB_PASS: hrpass
+      APP_PUBLIC_BASE_URL: http://localhost:5173
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./sunway-erp-web
+      dockerfile: Dockerfile
+    container_name: sunway_frontend
+    restart: unless-stopped
+    environment:
+      VITE_APP_BASE_URL: http://localhost:8080/api
+      CHOKIDAR_USEPOLLING: "true"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./sunway-erp-web/src:/app/src
+      - ./sunway-erp-web/public:/app/public
+      - ./sunway-erp-web/index.html:/app/index.html
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
